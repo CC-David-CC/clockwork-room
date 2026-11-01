@@ -1,0 +1,47 @@
+HIGH-LEVEL GAMEPLAY PSEUDOCODE — Clockwork Room
+Status: design only. Helpers and engine APIs must be implemented/qualified.
+
+INITIALIZE
+  construct app-owned rules/content state from a validated fresh seed or document
+  allocate only the selected engine's model/world; do not start a second preview model
+  load original assets and validate Rive names/types
+  install commands from CONTROLS.md; render a title and playable preview
+
+WHEN PLAY / RESUME
+  clear stale held input and timing debt
+  enter the active game phase; unlock audio only through a user gesture
+
+PER AUTHORITATIVE SIMULATION / RULE STEP
+  1. ray/pointer pick only whitelisted interactables
+  2. convert interaction to a validated puzzle command
+  3. commit puzzle/inventory state
+  4. start non-authoritative scene animation and sound
+  5. reconstruct on cancellation and project guide state
+
+PER PRESENTATION FRAME
+  read current committed model/world; interpolate views only where appropriate
+  derive Rive properties/triggers from committed state, then advance/draw once
+  upload dirty artboard textures only; render scene without stepping physics twice
+  leave menus responsive while paused without advancing game score or simulation
+
+SAVE / LOAD
+  Exact logical puzzle/inventory state; scene transforms reconstructed from discrete state, not arbitrary engine JSON.
+  validate document off to the side; commit replacement only if complete and valid
+  cancel old input/jobs/callbacks; return to paused current game
+
+ENTER / EXIT XR
+  keep the SAME model/world; change camera/input/model-to-XR presentation only
+  restore original desktop presentation on end; retain current progress, then show Resume
+
+DISPOSE
+  reject future commands and late results; stop clocks/input/audio immediately
+  end only the owned/pending session and release GPU/engine after safe detachment
+  never destroy another app or a shared desktop service
+
+GAME-SPECIFIC EDGE CASES
+- Puzzle graph cannot deadlock after a valid action sequence.
+- Inventory items cannot duplicate on double selection.
+- Loading during animation reconstructs the committed state.
+- Hints do not complete a puzzle silently.
+- Phone navigation reaches every clue.
+- Exit XR retains room/puzzle state and restores desktop camera.

@@ -1,0 +1,127 @@
+{
+  "category": "03-babylon-xr-games",
+  "id": "clockwork-room",
+  "title": "Clockwork Room",
+  "genre": "Small escape-room puzzle",
+  "pitch": "Explore one beautiful clockmaker room, solve four linked mechanisms and open the exit.",
+  "capabilities": [
+    "Scene picking and authored interaction graph",
+    "Lighting, animation groups and spatial audio",
+    "Comfortable room-scale VR with desktop navigation"
+  ],
+  "rules": [
+    "Four deterministic puzzles unlock in a small dependency graph. Inventory contains named logical items, not arbitrary scene objects.",
+    "Doors and drawers animate after puzzle state commits; interrupted animations reconstruct from state.",
+    "A hint ladder offers progressively clearer help. No timed failure or precision locomotion requirement."
+  ],
+  "content": "One room, four puzzles, three-step hints for each and a five-minute tutorial interaction.",
+  "state": [
+    "puzzle states",
+    "inventory item ids",
+    "opened objects and discovered clues",
+    "hint level per puzzle",
+    "completion and play time"
+  ],
+  "actions": [
+    {
+      "command": "navigate",
+      "desktop": "WASD and drag-look or click-to-move",
+      "phone": "Tap-to-move plus drag-look",
+      "xr": "Teleport and snap turn; physical movement optional"
+    },
+    {
+      "command": "interact",
+      "desktop": "Click target / E",
+      "phone": "Tap highlighted target",
+      "xr": "Target-ray select; hand-grab for tagged handles only"
+    },
+    {
+      "command": "inventory",
+      "desktop": "Inventory button",
+      "phone": "Bottom inventory sheet",
+      "xr": "World-space inventory panel"
+    },
+    {
+      "command": "hint",
+      "desktop": "Hint button",
+      "phone": "Hint button",
+      "xr": "Hint plaque"
+    }
+  ],
+  "rive": {
+    "asset": "clockwork-guide.riv",
+    "role": "Animated clock-face guide and a diegetic hint plaque; no floating HTML dependency in XR.",
+    "properties": {
+      "chapter": "integer 0..4",
+      "hintLevel": "integer 0..3",
+      "solved": "boolean"
+    },
+    "events": [
+      "clue",
+      "unlock",
+      "finish"
+    ],
+    "states": [
+      "idle",
+      "thinking",
+      "explain",
+      "celebrate"
+    ],
+    "artboard": "Main",
+    "stateMachine": "Presentation",
+    "assetStatus": "to_author"
+  },
+  "polish": [
+    "Every interactable has clear affordance",
+    "Caption spatial audio clues; no audio-only puzzle",
+    "No forced camera motion during door animations"
+  ],
+  "tests": [
+    "Puzzle graph cannot deadlock after a valid action sequence.",
+    "Inventory items cannot duplicate on double selection.",
+    "Loading during animation reconstructs the committed state.",
+    "Hints do not complete a puzzle silently.",
+    "Phone navigation reaches every clue.",
+    "Exit XR retains room/puzzle state and restores desktop camera."
+  ],
+  "loop": [
+    "ray/pointer pick only whitelisted interactables",
+    "convert interaction to a validated puzzle command",
+    "commit puzzle/inventory state",
+    "start non-authoritative scene animation and sound",
+    "reconstruct on cancellation and project guide state"
+  ],
+  "save": "Exact logical puzzle/inventory state; scene transforms reconstructed from discrete state, not arbitrary engine JSON.",
+  "wave": 1,
+  "xr_mode": "room",
+  "xr_presentation": "Immersive VR room with teleport/snap turn. AR is intentionally not promised for this room-scale scene.",
+  "comfort": "Seated teleport reachability and remote interact are mandatory. No smooth locomotion or forced head motion in the initial release.",
+  "specVersion": 1,
+  "status": "planned",
+  "implementation": "not_started",
+  "runtimeTests": "not_run",
+  "engine": "Babylon.js",
+  "singlePlayer": true,
+  "phoneRequired": true,
+  "mountContract": {
+    "export": "mount",
+    "synchronous": true,
+    "returns": [
+      "element",
+      "dispose"
+    ],
+    "productionEntry": "index.mjs",
+    "suppliedEntry": "index.pseudo.mjs"
+  },
+  "xrRequired": true,
+  "riveRequired": true,
+  "riveAssetIncluded": false,
+  "documentKind": "Exact logical puzzle/inventory state; scene transforms reconstructed from discrete state, not arbitrary engine JSON.",
+  "sources": [
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13"
+  ]
+}
