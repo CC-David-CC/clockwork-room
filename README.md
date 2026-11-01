@@ -22,3 +22,9 @@ captured explicitly and loaded state is validated before replacing the room.
   measurements remain open.
 
 Engine versions are pinned in `package-lock.json`: Babylon.js `9.33.1`.
+
+The isolated `tests/clockwork-room-recovery-review.test.mjs` checks a complete
+four-mechanism run, save/sync/reopen, malformed launch recovery, and keyboard
+repeat behavior at desktop and emulated-phone sizes. Confirmed missing or invalid
+saves clear the stale restore reference; temporary read failures, aborted reads
+and conflicts retain it. Physical touch is untested.

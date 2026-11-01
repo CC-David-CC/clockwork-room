@@ -407,13 +407,14 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
     }
   }
 
-  async function open(selected?: string): Promise<void> {
+  async function open(selected?: string, initialLoad = false): Promise<void> {
     if (busy || !valid()) return;
     busy = true;
     session.paused = true;
     refresh();
     const beforeRevision = revision;
     const beforeState = encodeSave(session);
+    let invalidLaunch = false;
     try {
       if (dirty && !await host.ui.confirm?.("Open a saved room and discard current progress?", {
         title: "Unsaved room progress", confirmLabel: "Discard progress", cancelLabel: "Keep room", danger: true, signal,
@@ -426,11 +427,23 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
       if (!choice || !valid()) return;
       const context = await host.storage.mirrorFileContext();
       const target = context.path(choice);
-      const file = await context.files.read(target);
+      let file: Awaited<ReturnType<FileContext["files"]["read"]>>;
+      try {
+        file = await context.files.read(target);
+      } catch (error) {
+        invalidLaunch = error instanceof Error && error.message === "File not found." && context.valid();
+        throw error;
+      }
       if (file.status === "conflict") throw new Error("Resolve the conflict in Files first.");
-      if (file.data.byteLength > 8 * 1024 * 1024) throw new Error("Save file is too large.");
-      const decoded = decodeSave(new TextDecoder("utf-8", {fatal: true}).decode(file.data));
-      const replacement = new ClockworkRoomSession("restore", decoded.payload);
+      let replacement: ClockworkRoomSession;
+      try {
+        if (file.data.byteLength > 8 * 1024 * 1024) throw new Error("Save file is too large.");
+        const decoded = decodeSave(new TextDecoder("utf-8", {fatal: true}).decode(file.data));
+        replacement = new ClockworkRoomSession("restore", decoded.payload);
+      } catch (error) {
+        invalidLaunch = context.valid();
+        throw error;
+      }
       replacement.paused = true;
       if (!valid() || !context.valid()) return;
       if (revision !== beforeRevision || encodeSave(session) !== beforeState) {
@@ -453,6 +466,11 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
     } catch (error) {
       announce("Could not open room: " + (error instanceof Error ? error.message : "unknown error"));
     } finally {
+      if (initialLoad && invalidLaunch && valid() && host.w && host.w.launchContext?.path === selected) {
+        delete host.w.launchContext;
+        host.w.title = "Clockwork Room";
+        path.value = "/Clockwork Room.game.json";
+      }
       busy = false;
     }
   }
@@ -591,10 +609,13 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
   };
   watchWindow();
   const keyboard = (event: KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement || (event.target instanceof HTMLElement && event.target.isContentEditable)) return;
+    if (!((event.key >= "1" && event.key <= "4") || event.key.toLowerCase() === "h" || event.key === "Escape")) return;
+    event.preventDefault();
+    if (event.repeat) return;
     if (event.key >= "1" && event.key <= "4") interact(Number(event.key) - 1);
     else if (event.key.toLowerCase() === "h") hint();
-    else if (event.key === "Escape") toggleRun();
+    else toggleRun();
   };
   element.addEventListener("keydown", keyboard);
   sound.addEventListener("change", () => {
@@ -620,7 +641,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
       if (!element.isConnected && attempt < 60) {
         setTimeout(() => openWhenConnected(attempt + 1), 16);
       } else if (valid()) {
-        void open(initialPath);
+        void open(initialPath, true);
       }
     };
     queueMicrotask(() => openWhenConnected());
