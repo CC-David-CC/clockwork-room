@@ -1,0 +1,34 @@
+.clockwork-app { min-height: 100%; background: #191814; color: #eee6d5; }
+.clockwork-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 10px; padding: 10px; min-height: 100%; box-sizing: border-box; }
+.clockwork-header { grid-column: 1 / -1; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.clockwork-title { margin: 0; font: 600 24px/1.1 Georgia, serif; letter-spacing: .02em; }
+.clockwork-subtitle { margin: 4px 0 0; color: #c9bda4; font-size: 13px; }
+.clockwork-stage-wrap { min-height: 390px; background: #0f0e0c; border: 1px solid #5b4a32; border-radius: 4px; overflow: hidden; position: relative; }
+.clockwork-stage-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.clockwork-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #d5bd8a; background: #0f0e0c; }
+.clockwork-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.clockwork-toolbar, .clockwork-actions, .clockwork-save-fields { display: flex; flex-wrap: wrap; gap: 6px; }
+.clockwork-app button, .clockwork-app select, .clockwork-app input { min-height: 40px; }
+.clockwork-actions button { flex: 1 1 110px; }
+.clockwork-panel { border: 1px solid #5b4a32; background: #242019; padding: 8px; border-radius: 4px; }
+.clockwork-objectives { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.clockwork-objectives li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 6px; background: #1b1813; border-left: 3px solid #725936; }
+.clockwork-objectives li[data-solved="true"] { border-color: #d6a64d; color: #f3d894; }
+.clockwork-inventory { min-height: 32px; color: #d9c394; font-size: 13px; }
+.clockwork-status { min-height: 40px; padding: 8px; background: #17140f; border: 1px solid #4c402f; font-size: 13px; }
+.clockwork-warning { margin: 0; padding: 8px; border: 1px solid #b9862f; background: #3b2b13; color: #ffe4a4; }
+.clockwork-warning[hidden] { display: none; }
+.clockwork-details summary { min-height: 32px; cursor: pointer; }
+.clockwork-details:not([open]) > :not(summary) { display: none; }
+.clockwork-help p { margin: 4px 0; line-height: 1.4; }
+.clockwork-phone-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(48px, 1fr)); gap: 6px; }
+.clockwork-phone-controls button { min-height: 52px; touch-action: manipulation; }
+.clockwork-rive-pending { color: #cdbb96; font-size: 12px; }
+@media (max-width: 720px) {
+  .clockwork-shell { display: flex; flex-direction: column; padding: 6px; }
+  .clockwork-header { align-items: start; }
+  .clockwork-title { font-size: 20px; }
+  .clockwork-stage-wrap { min-height: 320px; height: 42vh; }
+  .clockwork-app button, .clockwork-app select, .clockwork-app input { min-height: 44px; }
+  .clockwork-phone-controls { order: 5; }
+}
