@@ -28,3 +28,7 @@ four-mechanism run, save/sync/reopen, malformed launch recovery, and keyboard
 repeat behavior at desktop and emulated-phone sizes. Confirmed missing or invalid
 saves clear the stale restore reference; temporary read failures, aborted reads
 and conflicts retain it. Physical touch is untested.
+
+## Design requirements
+
+The original [design brief, controls, save rules, artwork and acceptance plans](design/README.md) are retained as reference. They describe targets; the implementation and qualification status above takes precedence.
