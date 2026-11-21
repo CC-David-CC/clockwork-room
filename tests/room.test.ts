@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "./test-shim.ts";
 import {
   ClockworkRoomSession,
   PUZZLES,
@@ -7,7 +7,7 @@ import {
   sessionFromSave,
   validateSnapshot,
   type RoomSnapshot,
-} from "../src/model/room.js";
+} from "../src/model/room.ts";
 
 describe("ClockworkRoomSession rules", () => {
   it("the puzzle graph cannot deadlock after any valid action sequence", () => {

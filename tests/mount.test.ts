@@ -1,6 +1,6 @@
-import {describe, expect, it} from "vitest";
-import {mount} from "../src/mount.js";
-import type {Host} from "../src/view/run.js";
+import {describe, expect, it} from "./test-shim.ts";
+import {mount} from "../src/mount.ts";
+import type {Host} from "../src/view/run.ts";
 
 interface FakeElement {
   className: string;

@@ -477,6 +477,12 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
 
   function buildScene(): void {
     engine = new Engine(canvas, true, {preserveDrawingBuffer: false, stencil: true});
+    if (typeof ResizeObserver !== 'undefined') {
+      const resizeObserver = new ResizeObserver(() => {
+        engine?.resize();
+      });
+      resizeObserver.observe(stageWrap);
+    }
     scene = new Scene(engine);
     scene.clearColor = new Color4(.035, .027, .02, 1);
     camera = new ArcRotateCamera("camera", -Math.PI / 2, 1.08, 11, new Vector3(0, 1.35, 0), scene);
