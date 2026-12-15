@@ -1,3 +1,4 @@
+import {bindGameWorkspace} from './game-workspace.js';
 import {ArcRotateCamera} from "@babylonjs/core/Cameras/arcRotateCamera.js";
 import {Engine} from "@babylonjs/core/Engines/engine.js";
 import {PointerEventTypes} from "@babylonjs/core/Events/pointerEvents.js";
@@ -27,6 +28,7 @@ interface FileContext {
 }
 
 export interface Host {
+  session?(): unknown;
   signal?: AbortSignal;
   w?: {
     title?: string;
@@ -43,7 +45,9 @@ export interface Host {
     }): Promise<boolean>;
   };
   storage: {
-    signedInSubject(): string;
+    signedInSubject(): string | null;
+    workspaceOwner?(): string | null;
+    workspaceMirrorContext?(): ReturnType<Host['storage']['mirrorFileContext']>;
     mirrorFileContext(): Promise<FileContext>;
     pickFile(options: {extensions: string[]; signal?: AbortSignal}): Promise<string | null>;
     pickFolder(options: {signal?: AbortSignal}): Promise<string | null>;
@@ -72,7 +76,8 @@ function makeMaterial(scene: Scene, name: string, color: string, emissive = 0): 
 
 export async function startView(host: Host, signal: AbortSignal): Promise<ViewHandle> {
   const {make, textButton, appInput} = host.ui;
-  const owner = host.w?.launchContext?.owner || host.storage.signedInSubject();
+  const gameFiles = bindGameWorkspace(host);
+  const owner = gameFiles.owner;
   const windowState = host.w?.clockworkRoom ?? {dirty: false};
   if (host.w) {
     host.w.clockworkRoom = windowState;
@@ -196,7 +201,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
   element.append(shell);
 
   const valid = () => !disposed && !signal.aborted && element.isConnected &&
-    owner === host.storage.signedInSubject();
+    gameFiles.valid();
   const announce = (message: string) => {
     if (valid()) status.textContent = message;
   };
@@ -311,7 +316,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
     try {
       const folderValue = await host.storage.pickFolder({signal});
       if (folderValue === null || !valid()) return;
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       if (!valid() || !context.valid()) return;
       path.value = context.path((folderValue === "/" ? "" : folderValue) + "/" +
         context.name(path.value.split("/").pop() || "Clockwork Room.game.json"));
@@ -363,7 +368,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
     setDirty(true);
     let committed = false;
     try {
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       const target = context.path(requested);
       if (!target.toLowerCase().endsWith(".game.json")) throw new Error("Use a .game.json file name.");
       const savedText = encodeSave(session);
@@ -398,7 +403,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
       watch(context, target, result.version);
       announce(result.status === "conflict"
         ? "Room saved on this device with conflicting copies. Resolve them in Files."
-        : "Room saved to My files; syncing with the server.");
+        : gameFiles.temporary ? 'Saved in this tab. Download the file from Files to keep a copy.' : "Room saved to My files; syncing with the server.");
     } catch (error) {
       announce("Could not save room: " + (error instanceof Error ? error.message : "unknown error"));
     } finally {
@@ -425,7 +430,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<ViewHa
       }
       const choice = selected || await host.storage.pickFile({extensions: [".json"], signal});
       if (!choice || !valid()) return;
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       const target = context.path(choice);
       let file: Awaited<ReturnType<FileContext["files"]["read"]>>;
       try {
